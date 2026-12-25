@@ -40,7 +40,8 @@ export function subscribeToTheme(onChange: () => void) {
   return () => observer.disconnect();
 }
 
-export function setTheme(theme: Theme) {
+/** `origin` is the control that was pressed; the new theme opens out from it. */
+export function setTheme(theme: Theme, origin?: Element) {
   const system: Theme = matchMedia(SYSTEM_DARK).matches ? "dark" : "light";
   try {
     if (theme === system) localStorage.removeItem(STORAGE_KEY);
@@ -53,11 +54,33 @@ export function setTheme(theme: Theme) {
     document.documentElement.dataset.theme = theme;
   });
 
-  // A short crossfade where the browser has one, a cut under reduced motion.
+  // A wipe from the toggle where the browser can, a cut under reduced motion.
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced || !("startViewTransition" in document)) swap();
-  else document.startViewTransition(swap);
+  if (reduced || !("startViewTransition" in document)) {
+    swap();
+    return;
+  }
+
+  const root = document.documentElement;
+  if (origin) {
+    const box = origin.getBoundingClientRect();
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.style.setProperty("--wipe-x", `${x}px`);
+    root.style.setProperty("--wipe-y", `${y}px`);
+    root.style.setProperty("--wipe-r", `${radius}px`);
+    root.dataset.themeWipe = "";
+  }
+  const transition = document.startViewTransition(swap);
+  // A second press skips this transition; the newer one then owns the attribute.
+  const id = ++wipes;
+  void transition.finished.finally(() => {
+    if (id === wipes) delete root.dataset.themeWipe;
+  });
 }
+
+let wipes = 0;
 
 /* Links and rules that ease their colour on hover would otherwise fade on
    their own 200ms clock while the rest of the page switched at once. */

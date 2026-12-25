@@ -1,5 +1,6 @@
 "use client";
 
+import { motion, MotionConfig } from "framer-motion";
 import { useEffect, useState } from "react";
 
 import { NAV, SITE } from "@/data/site";
@@ -10,7 +11,7 @@ import { ExternalLink } from "../primitives/external-link";
 import { MobileNav } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
 
-/* The hero ("top") is tracked too, so no nav item is underlined while it is in
+/* The hero ("top") is tracked too, so no nav item is marked while it is in
    view. Without it the hook defaulted to "work" on load and stayed on the last
    section after scrolling back up. */
 const SECTION_IDS = ["top", ...NAV.map((item) => item.id)];
@@ -27,7 +28,9 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header className="sticky top-0 z-50 bg-bg">
+    <MotionConfig reducedMotion="user">
+    {/* layoutRoot: measure the mark against the header, not the scrolled page. */}
+    <motion.header layoutRoot className="sticky top-0 z-50 bg-bg">
       <div className="mx-auto w-full max-w-(--container-page) px-5 sm:px-8 lg:px-12">
         <div
           className={cn(
@@ -52,31 +55,35 @@ export function SiteHeader() {
                 {NAV.map((item) => {
                   const isActive = activeId === item.id;
                   return (
-                    <li key={item.id}>
+                    <li key={item.id} className="relative flex h-16 items-center">
                       <a
                         href={`#${item.id}`}
                         aria-current={isActive ? "true" : undefined}
                         className={cn(
-                          "type-label relative block py-2 transition-colors duration-200 hover:text-ink",
+                          "type-meta block py-3 transition-colors duration-200 hover:text-ink",
                           isActive ? "text-ink" : "text-muted",
                         )}
                       >
                         {item.label}
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            "absolute inset-x-0 -bottom-px h-px origin-left bg-ink transition-transform duration-300 ease-out",
-                            isActive ? "scale-x-100" : "scale-x-0",
-                          )}
-                        />
                       </a>
+                      {/* The hero's optimiser, rolling along the header rule to
+                          the section in view. JavaScript, because a fast scroll
+                          retargets it mid-flight and a spring keeps its speed. */}
+                      {isActive ? (
+                        <motion.span
+                          layoutId="nav-mark"
+                          aria-hidden="true"
+                          transition={{ type: "spring", visualDuration: 0.4, bounce: 0.15 }}
+                          className="absolute inset-x-0 -bottom-1 mx-auto size-[9px] rounded-full border-[1.5px] border-accent bg-bg"
+                        />
+                      ) : null}
                     </li>
                   );
                 })}
                 <li className="border-l border-line pl-6 lg:pl-8">
                   <ExternalLink
                     href={SITE.resume}
-                    className="type-label py-2 text-ink hover:text-muted"
+                    className="type-meta py-3 text-ink hover:text-muted"
                   >
                     Résumé
                   </ExternalLink>
@@ -89,6 +96,7 @@ export function SiteHeader() {
           </div>
         </div>
       </div>
-    </header>
+    </motion.header>
+    </MotionConfig>
   );
 }

@@ -24,15 +24,15 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       type="button"
       aria-label="Dark theme"
       aria-pressed={theme ? dark : undefined}
-      onClick={() => setTheme(dark ? "light" : "dark")}
-      // Padding for a 32px target; the negative margin keeps it out of the layout.
+      onClick={(event) => setTheme(dark ? "light" : "dark", event.currentTarget)}
+      // Padding for a 44px target; the negative margin keeps it out of the layout.
       className={cn(
-        "-m-2 inline-flex p-2 text-muted transition-colors duration-200 hover:text-ink",
+        "-m-3 inline-flex p-3 text-muted transition-[color,scale] duration-150 hover:text-ink active:scale-90",
         className,
       )}
     >
-      <Moon aria-hidden="true" strokeWidth={1.5} className="size-4 dark:hidden" />
-      <Sun aria-hidden="true" strokeWidth={1.5} className="hidden size-4 dark:block" />
+      <Moon aria-hidden="true" strokeWidth={1.5} className="size-5 dark:hidden" />
+      <Sun aria-hidden="true" strokeWidth={1.5} className="hidden size-5 dark:block" />
     </button>
   );
 }

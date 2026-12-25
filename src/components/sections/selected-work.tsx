@@ -2,38 +2,30 @@ import { ARCHIVE, PROJECTS } from "@/data/projects";
 
 import { ExternalLink } from "../primitives/external-link";
 import { ProjectRow } from "../primitives/project-row";
-import { Reveal } from "../primitives/reveal";
 import { Section } from "../primitives/section";
 
 export function SelectedWork() {
   return (
-    <Section id="work" index="01" label="Selected Work">
-      <ol className="border-b border-line">
-        {PROJECTS.map((project, i) => (
-          <Reveal as="li" key={project.slug} className="border-t border-line">
-            <ProjectRow project={project} featured={i === 0} />
-          </Reveal>
+    <Section id="work" label="Selected work">
+      <ol className="space-y-16 md:space-y-20">
+        {PROJECTS.map((project) => (
+          <li key={project.slug}>
+            <ProjectRow project={project} />
+          </li>
         ))}
       </ol>
 
-      <Reveal className="pt-8">
-        <p className="type-meta text-muted">
-          <span className="type-label mr-3 text-muted">Also</span>
-          {ARCHIVE.map((item, i) => (
-            <span key={item.title}>
-              {i > 0 ? <span aria-hidden="true"> · </span> : null}
-              <ExternalLink
-                href={item.href}
-                showArrow={false}
-                className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-              >
-                {item.title}
-              </ExternalLink>
-              <span className="text-muted"> ({item.note})</span>
-            </span>
-          ))}
-        </p>
-      </Reveal>
+      <h3 className="mt-20 text-lg font-medium text-ink md:mt-24">Also built</h3>
+      <ul className="mt-4 grid gap-x-10 gap-y-4 sm:grid-cols-2">
+        {ARCHIVE.map((item) => (
+          <li key={item.title}>
+            <ExternalLink href={item.href} className="py-1 text-ink">
+              <span className="rule-link group-hover/link:decoration-ink">{item.title}</span>
+            </ExternalLink>
+            <p className="type-meta text-muted">{item.note}</p>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

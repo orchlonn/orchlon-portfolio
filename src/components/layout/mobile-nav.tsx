@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useRef, useState } from "react";
 
 import { NAV, SOCIALS } from "@/data/site";
 import { cn } from "@/lib/utils";
@@ -25,6 +25,7 @@ export function MobileNav({ activeId }: MobileNavProps) {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        triggerRef.current?.focus();
         return;
       }
 
@@ -69,33 +70,37 @@ export function MobileNav({ activeId }: MobileNavProps) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => (open ? close() : setOpen(true))}
-        className="type-label py-2 text-muted transition-colors duration-200 hover:text-ink"
+        className="type-meta -mx-2 min-h-11 px-2 text-ink"
       >
         {open ? "Close" : "Menu"}
       </button>
 
-      {open ? (
+      {/* Stays mounted so it can animate out; visibility keeps it out of the tab
+          order and the accessibility tree while closed. Below 48rem only. */}
         <div
           ref={panelRef}
           id={panelId}
-          className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col justify-between overflow-y-auto bg-bg px-5 pt-2 pb-10"
+          data-open={open ? "" : undefined}
+          className="group/panel invisible fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col justify-between overflow-y-auto bg-bg px-5 pt-2 pb-10 opacity-0 transition-[opacity,visibility] duration-200 ease-out data-open:visible data-open:opacity-100 data-open:duration-300 data-open:[transition-property:opacity]"
         >
           <nav aria-label="Mobile">
             <ul>
               {NAV.map((item, i) => (
-                <li key={item.id} className="border-t border-line">
+                <li
+                  key={item.id}
+                  // Staggered on the way in; the exit is one quick fade.
+                  style={{ "--i": i } as CSSProperties}
+                  className="translate-y-3 opacity-0 transition-[translate,opacity] duration-200 ease-out group-data-open/panel:translate-y-0 group-data-open/panel:opacity-100 group-data-open/panel:delay-[calc(var(--i)*35ms)] group-data-open/panel:duration-300"
+                >
                   <a
                     href={`#${item.id}`}
                     onClick={close}
                     aria-current={activeId === item.id ? "true" : undefined}
                     className={cn(
-                      "flex items-baseline gap-4 py-5 text-2xl tracking-[-0.025em] transition-colors",
+                      "block py-3.5 text-3xl",
                       activeId === item.id ? "text-ink" : "text-muted",
                     )}
                   >
-                    <span className="type-label text-muted tabular-nums">
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
                     {item.label}
                   </a>
                 </li>
@@ -103,14 +108,14 @@ export function MobileNav({ activeId }: MobileNavProps) {
             </ul>
           </nav>
 
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6">
+          <ul className="mt-10 flex flex-wrap gap-x-6">
             {SOCIALS.map((social) => (
               <li key={social.label}>
                 <a
                   href={social.href}
                   target={social.href.startsWith("http") ? "_blank" : undefined}
                   rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className="type-meta text-muted transition-colors hover:text-ink"
+                  className="type-meta block py-3 text-muted transition-colors hover:text-ink"
                 >
                   {social.label}
                 </a>
@@ -118,7 +123,6 @@ export function MobileNav({ activeId }: MobileNavProps) {
             ))}
           </ul>
         </div>
-      ) : null}
     </div>
   );
 }

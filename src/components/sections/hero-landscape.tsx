@@ -1,10 +1,11 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { subscribeToTheme } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
-/* The hero's right-hand whitespace: a loss surface drawn as a contour map, with
+/* The field behind the hero, and again behind Contact: a loss surface drawn as a contour map, with
    an optimiser rolling downhill across it.
 
    - The surface is a shallow bowl holding a few Gaussian basins and ridges that
@@ -19,8 +20,9 @@ import { subscribeToTheme } from "@/lib/theme";
    - A mouse or pen over the field presses a well into the surface, so the
      contours bend toward the cursor and the optimiser can be led around.
 
-   Decorative only: aria-hidden and no pointer events. It renders at lg and up
-   (below that the headline fills the width), runs only while on screen, and
+   Decorative only: aria-hidden and no pointer events. At lg and up it fills
+   the space beside the copy; below that the hero gives it a band of its own
+   under the copy, and Contact leaves it out. It runs only while on screen, and
    under prefers-reduced-motion draws one still frame with a finished descent. */
 
 // ─── Tuning ──────────────────────────────────────────────────────────────────
@@ -71,17 +73,17 @@ const MIN_FRAME_MS = 11;
    from the container's left edge (a 3rem gutter plus 8.43em of type). The
    field starts a little inside that, so the fade rather than an edge meets the
    type, and runs out to the viewport. Keep it in step with the headline. */
-const PLACEMENT: CSSProperties = {
-  left: "calc(max(0px, (100% - var(--container-page)) / 2) + 46rem)",
-};
+const PLACEMENT = {
+  hero: "relative h-72 sm:h-96 lg:absolute lg:inset-y-0 lg:right-0 lg:left-[calc(max(0px,(100%_-_var(--container-page))/2)_+_46rem)] lg:h-auto",
+  contact:
+    "absolute inset-y-0 right-0 left-[calc(max(0px,(100%_-_var(--container-page))/2)_+_50rem)] hidden lg:block",
+} as const;
 
 /* One gradient per element, and the two masks multiply, so no mask-composite
    is needed. Vertically it clears the header and the rule under the hero;
    horizontally it fades up from behind the end of the headline. */
-const FADE_Y = "linear-gradient(to bottom, transparent, #000 16%, #000 76%, transparent)";
-const FADE_X = "linear-gradient(to right, transparent, #000 36%)";
-const MASK_Y: CSSProperties = { WebkitMaskImage: FADE_Y, maskImage: FADE_Y };
-const MASK_X: CSSProperties = { WebkitMaskImage: FADE_X, maskImage: FADE_X };
+const MASK_Y = "mask-[linear-gradient(to_bottom,transparent,#000_16%,#000_76%,transparent)]";
+const MASK_X = "lg:mask-[linear-gradient(to_right,transparent,#000_36%)]";
 
 // ─── Surface ─────────────────────────────────────────────────────────────────
 
@@ -156,7 +158,8 @@ class Surface {
     this.height = height;
     // The origin sits in the middle of the part the fade leaves visible.
     this.scale = height / 2;
-    this.originX = width * 0.68;
+    // A band wider than it is tall has no fade at its side, so it is centred.
+    this.originX = width * (width > height * 1.2 ? 0.5 : 0.68);
     this.originY = height * 0.47;
 
     const cols = (this.cols = Math.ceil(width / CELL) + 1);
@@ -684,7 +687,7 @@ function mount(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
 
   const resize = new ResizeObserver(([entry]) => {
     const { width, height } = entry.contentRect;
-    if (width === 0 || height === 0) return; // hidden below lg
+    if (width === 0 || height === 0) return; // Contact hides it below lg
     dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
@@ -760,7 +763,11 @@ function mount(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
   };
 }
 
-export function HeroLandscape() {
+interface LandscapeProps {
+  placement?: keyof typeof PLACEMENT;
+}
+
+export function HeroLandscape({ placement = "hero" }: LandscapeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -773,13 +780,19 @@ export function HeroLandscape() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 hidden lg:block"
-      style={{ ...PLACEMENT, ...MASK_Y }}
+      className={cn(
+        "pointer-events-none",
+        placement === "hero" && "scroll-sink",
+        PLACEMENT[placement],
+        MASK_Y,
+      )}
     >
       <canvas
         ref={canvasRef}
-        className="block size-full opacity-0 transition-opacity duration-1000 ease-out data-ready:opacity-100"
-        style={MASK_X}
+        className={cn(
+          "absolute inset-0 block size-full opacity-0 transition-opacity duration-1000 ease-out data-ready:opacity-100",
+          MASK_X,
+        )}
       />
     </div>
   );

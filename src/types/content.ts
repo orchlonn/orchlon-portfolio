@@ -6,18 +6,18 @@ export interface NavItem {
 export interface ProjectLink {
   label: string;
   href: string;
-  /** Style a later link like the first one — for peers such as a second app store. */
-  primary?: boolean;
 }
+
+/** Names a drawing in components/primitives/project-figure.tsx. */
+export type FigureId = "statute" | "signal" | "router" | "blocks";
 
 export interface Project {
   slug: string;
-  /** Displayed, not derived — ordering stays explicit. */
-  index: string;
+  figure: FigureId;
   title: string;
   kicker: string;
   summary: string;
-  /** Second line, featured rows only. */
+  /** Second line: what was built, or what it achieved. */
   outcome?: string;
   tags: readonly string[];
   year: string;

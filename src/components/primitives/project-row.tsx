@@ -1,109 +1,81 @@
 import { ArrowUpRight } from "lucide-react";
 
 import type { Project } from "@/types/content";
+import { cn } from "@/lib/utils";
+
+import { ProjectFigure } from "./project-figure";
 
 interface ProjectRowProps {
   project: Project;
-  featured?: boolean;
 }
 
 /**
  * The whole row is clickable via a stretched pseudo-element on the title link,
  * which keeps any secondary links (repo, demo) as real, focusable anchors —
- * something a row-wrapping <a> cannot do.
+ * something a row-wrapping <a> cannot do. Hovering or focusing the row also
+ * sets its drawing moving; see project-figure.module.css.
  */
-export function ProjectRow({ project, featured = false }: ProjectRowProps) {
+export function ProjectRow({ project }: ProjectRowProps) {
   const [primary, ...secondary] = project.links;
 
   return (
-    <div className="group relative -mx-4 grid grid-cols-4 gap-x-4 px-4 py-8 transition-colors duration-200 hover:bg-surface md:grid-cols-12 md:gap-x-6 md:py-10">
-      <div className="col-span-4 flex items-baseline justify-between md:col-span-1 md:block">
-        <span className="type-label text-muted tabular-nums">{project.index}</span>
-        <span className="type-meta text-muted md:hidden">{project.year}</span>
-      </div>
+    <article className="group relative grid gap-6 md:grid-cols-2 md:gap-10">
+      <ProjectFigure id={project.figure} />
 
-      <div
-        className={
-          featured
-            ? "col-span-4 mt-3 md:col-span-7 md:mt-0"
-            : "col-span-4 mt-3 md:col-span-5 md:mt-0"
-        }
-      >
-        <p className="type-label mb-2 text-muted">{project.kicker}</p>
+      <div className="flex flex-col items-start">
+        <p className="type-meta text-muted">
+          {project.kicker}, {project.year}
+        </p>
 
-        <h3
-          className={
-            featured
-              ? "text-2xl font-medium tracking-[-0.03em] text-ink md:text-4xl"
-              : "text-xl font-medium tracking-[-0.02em] text-ink md:text-2xl"
-          }
-        >
+        <h3 className="mt-2 text-2xl font-medium text-ink md:text-3xl">
           <a
             href={primary.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline decoration-transparent underline-offset-[6px] transition-[text-decoration-color] duration-200 group-hover:decoration-ink after:absolute after:inset-0 after:content-['']"
+            className="after:absolute after:inset-0 after:content-['']"
           >
             {project.title}
-            <span className="sr-only"> — {primary.label} (opens in a new tab)</span>
+            <span className="sr-only">, {primary.label} (opens in a new tab)</span>
           </a>
         </h3>
 
-        <p className="mt-3 max-w-[46ch] text-sm leading-[1.6] text-muted">
-          {project.summary}
-        </p>
+        <p className="mt-4 max-w-[46ch] text-base leading-[1.55] text-ink">{project.summary}</p>
         {project.outcome ? (
-          <p className="mt-2 max-w-[46ch] text-sm leading-[1.6] text-ink">
-            {project.outcome}
-          </p>
+          <p className="type-meta mt-3 max-w-[52ch] text-muted">{project.outcome}</p>
         ) : null}
+        <p className="type-meta mt-3 max-w-[52ch] text-muted">{project.tags.join(", ")}</p>
+
+        <div className="type-meta mt-4 flex flex-wrap items-center gap-x-6 text-ink">
+          {/* Names where the stretched title link goes; not a link itself. */}
+          <span aria-hidden="true" className="inline-flex items-center gap-1 py-2">
+            <span className="rule-link group-hover:decoration-ink">{primary.label}</span>
+            <RowArrow className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </span>
+
+          {secondary.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/link relative z-10 inline-flex items-center gap-1 py-2"
+            >
+              <span className="rule-link group-hover/link:decoration-ink">{link.label}</span>
+              <RowArrow className="group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+              <span className="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
+        </div>
       </div>
+    </article>
+  );
+}
 
-      <div
-        className={
-          featured
-            ? "col-span-4 mt-5 md:col-span-2 md:mt-0"
-            : "col-span-4 mt-5 md:col-span-4 md:mt-0"
-        }
-      >
-        {/* Comma-separated inline metadata, not pills — pills read as cards. */}
-        <p className="type-meta text-muted">{project.tags.join(", ")}</p>
-      </div>
-
-      <div className="col-span-4 mt-5 flex items-center gap-4 md:col-span-2 md:mt-0 md:flex-col md:items-end md:gap-1.5">
-        <span className="type-meta hidden text-muted md:block">{project.year}</span>
-
-        <span className="type-meta inline-flex items-center gap-1 text-ink">
-          {primary.label}
-          <ArrowUpRight
-            aria-hidden="true"
-            className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-          />
-        </span>
-
-        {secondary.map((link) => (
-          <a
-            key={link.href}
-            href={link.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={
-              link.primary
-                ? "type-meta relative z-10 inline-flex items-center gap-1 text-ink"
-                : "type-meta relative z-10 inline-flex items-center gap-1 text-muted transition-colors duration-200 hover:text-ink"
-            }
-          >
-            {link.label}
-            {link.primary ? (
-              <ArrowUpRight
-                aria-hidden="true"
-                className="size-3.5 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            ) : null}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </a>
-        ))}
-      </div>
-    </div>
+function RowArrow({ className }: { className: string }) {
+  return (
+    <ArrowUpRight
+      aria-hidden="true"
+      className={cn("size-4 transition-transform duration-200 ease-out", className)}
+    />
   );
 }

@@ -1,0 +1,89 @@
+/* Line drawings of what each project does. Two layers of motion, both CSS:
+   the drawing is made once when <DrawOnView> sets data-drawn, and its accent
+   part answers hover or keyboard focus on the row (.group). */
+
+.figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.faint {
+  stroke: var(--color-line-strong);
+}
+
+.accent {
+  stroke: var(--color-accent);
+  stroke-width: 1.75;
+}
+
+.solid {
+  fill: var(--color-surface);
+}
+
+.label {
+  fill: var(--color-ink);
+  stroke: none;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Paths carry pathLength={1}, so one dash covers any of them. */
+.draw {
+  stroke-dasharray: 1;
+}
+
+.move,
+.swapOut,
+.swapIn {
+  transition:
+    transform 450ms var(--ease-in-out),
+    opacity 250ms var(--ease-out);
+}
+
+.swapIn {
+  opacity: 0;
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .draw {
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 900ms var(--ease-in-out) var(--wait, 0ms);
+  }
+  .appear {
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out) var(--wait, 0ms);
+  }
+  [data-drawn] .draw {
+    stroke-dashoffset: 0;
+  }
+  [data-drawn] .appear {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  :global(.group):hover .move {
+    transform: translate(var(--dx, 0), var(--dy, 0));
+  }
+  :global(.group):hover .swapOut {
+    opacity: 0;
+  }
+  :global(.group):hover .swapIn {
+    opacity: 1;
+  }
+}
+
+:global(.group):has(:focus-visible) .move {
+  transform: translate(var(--dx, 0), var(--dy, 0));
+}
+:global(.group):has(:focus-visible) .swapOut {
+  opacity: 0;
+}
+:global(.group):has(:focus-visible) .swapIn {
+  opacity: 1;
+}

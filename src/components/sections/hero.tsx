@@ -17,15 +17,11 @@ export function Hero() {
   const lastLine = SITE.headlineLines.length - 1;
 
   return (
-    <section id="top" aria-labelledby="hero-heading" className="relative">
-      {/* Decorative contour field in the whitespace right of the headline, lg
-          and up. It sits behind the copy and never takes pointer events. */}
-      <HeroLandscape />
-
+    <section id="top" aria-labelledby="hero-heading" className="relative overflow-clip">
       {/* One column on one left edge at every size. The bio is capped near the
           width of the headline's first line, so on desktop its right edge
-          lines up with that line too. Relative so it paints above the field. */}
-      <div className="relative mx-auto w-full max-w-(--container-page) px-5 pt-14 pb-20 sm:px-8 md:pt-24 md:pb-28 lg:px-12 lg:pt-28 lg:pb-32">
+          lines up with that line too. Raised so it paints above the field. */}
+      <div className="relative z-10 mx-auto w-full max-w-(--container-page) px-5 pt-14 pb-6 sm:px-8 md:pt-24 lg:px-12 lg:pt-28 lg:pb-32">
         {/* The line breaks are the composition, so lines never rewrap. The longest
             line runs about 8.4em, and the size tracks the viewport to keep it
             inside the gutters down to a 320px phone. */}
@@ -69,7 +65,7 @@ export function Hero() {
             Selected work
             <ArrowDown
               aria-hidden="true"
-              className="size-3.5 transition-transform duration-200 group-hover/cta:translate-y-0.5"
+              className="size-3.5 transition-transform duration-200 ease-out group-hover/cta:translate-y-0.5"
             />
           </a>
           <ExternalLink href={SITE.resume} className="text-muted hover:text-ink">
@@ -80,6 +76,10 @@ export function Hero() {
           </ExternalLink>
         </div>
       </div>
+
+      {/* Decorative contour field: beside the headline at lg and up, a band
+          under the copy below that. Never takes pointer events. */}
+      <HeroLandscape />
     </section>
   );
 }

@@ -4,7 +4,7 @@ import { ExternalLink } from "../primitives/external-link";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line">
+    <footer>
       <div className="mx-auto w-full max-w-(--container-page) px-5 py-10 sm:px-8 md:py-12 lg:px-12">
         <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
           <div>

@@ -3,9 +3,9 @@ import type { ArchiveProject, Project } from "@/types/content";
 export const PROJECTS: readonly Project[] = [
   {
     slug: "lawbyloya",
-    index: "01",
+    figure: "statute",
     title: "LawByLoya",
-    kicker: "Legal Tech · AI Agents",
+    kicker: "Legal tech and AI agents",
     summary:
       "AI-powered platform for exploring Mongolian legislation with bilingual access, annotations, and intelligent legal assistance.",
     outcome:
@@ -16,9 +16,9 @@ export const PROJECTS: readonly Project[] = [
   },
   {
     slug: "invest-ai",
-    index: "02",
+    figure: "signal",
     title: "Invest AI",
-    kicker: "Fintech · iOS · Android",
+    kicker: "Fintech for iOS and Android",
     summary:
       "AI-powered trading assistant with real-time signals, watchlists, and multi-exchange support.",
     outcome:
@@ -33,15 +33,14 @@ export const PROJECTS: readonly Project[] = [
       {
         label: "Google Play",
         href: "https://play.google.com/store/apps/details?id=com.orchlon.SmartTradeAI",
-        primary: true,
       },
     ],
   },
   {
     slug: "ai-ide",
-    index: "03",
+    figure: "router",
     title: "AI IDE",
-    kicker: "Developer Tools · AI Agents",
+    kicker: "Developer tools and AI agents",
     summary:
       "Browser-based code editor with an AI assistant that answers questions about your codebase, plus a built-in terminal.",
     outcome:
@@ -55,7 +54,7 @@ export const PROJECTS: readonly Project[] = [
   },
   {
     slug: "gobicraft",
-    index: "04",
+    figure: "blocks",
     title: "Gobicraft",
     kicker: "Generative 3D",
     summary:

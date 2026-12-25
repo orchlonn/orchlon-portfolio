@@ -1,38 +1,43 @@
 import { SITE, SOCIALS } from "@/data/site";
 
+import { CopyButton } from "../primitives/copy-button";
 import { ExternalLink } from "../primitives/external-link";
-import { Reveal } from "../primitives/reveal";
 import { Section } from "../primitives/section";
+import { HeroLandscape } from "./hero-landscape";
 
+/* Dark in both themes. In dark mode it steps up to the surface tone, so it
+   still reads as its own place. */
 export function Contact() {
   return (
-    <Section id="contact" index="06" label="Contact">
-      <Reveal>
-        <p className="max-w-[20ch] text-3xl font-medium tracking-[-0.03em] text-ink md:text-4xl">
-          Let&rsquo;s build something interesting together.
-        </p>
-      </Reveal>
+    <Section
+      id="contact"
+      label="Contact"
+      className="overflow-clip always-dark bg-bg dark:bg-surface"
+      backdrop={<HeroLandscape placement="contact" />}
+    >
+      <p className="max-w-[18ch] text-3xl font-medium text-balance text-ink md:text-5xl">
+        Let&rsquo;s build something interesting together.
+      </p>
 
-      <Reveal delay={0.06} className="mt-10">
+      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4 md:mt-14">
         <a
           href={`mailto:${SITE.email}`}
-          className="text-xl tracking-[-0.02em] text-ink underline decoration-line-strong underline-offset-[8px] transition-[text-decoration-color] duration-200 hover:decoration-accent md:text-3xl"
+          className="rule-link text-xl text-ink underline-offset-8 md:text-2xl"
         >
           {SITE.email}
         </a>
-      </Reveal>
+        <CopyButton value={SITE.email} />
+      </div>
 
-      <Reveal delay={0.12} className="mt-10">
-        <ul className="flex flex-wrap gap-x-8 gap-y-3">
-          {SOCIALS.map((social) => (
-            <li key={social.label}>
-              <ExternalLink href={social.href} className="type-meta text-muted hover:text-ink">
-                {social.label}
-              </ExternalLink>
-            </li>
-          ))}
-        </ul>
-      </Reveal>
+      <ul className="mt-8 flex flex-wrap gap-x-8">
+        {SOCIALS.map((social) => (
+          <li key={social.label}>
+            <ExternalLink href={social.href} className="type-meta py-2 text-muted hover:text-ink">
+              {social.label}
+            </ExternalLink>
+          </li>
+        ))}
+      </ul>
     </Section>
   );
 }

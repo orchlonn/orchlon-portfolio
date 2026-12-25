@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter_Tight } from "next/font/google";
-import localFont from "next/font/local";
 
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -23,15 +22,6 @@ const serif = Instrument_Serif({
   weight: "400",
   style: "italic",
   variable: "--font-instrument-serif",
-  display: "swap",
-});
-
-/* Named --font-geist-mono, not --font-mono: the latter is a Tailwind theme key,
-   and pointing it at itself would create a circular custom property. */
-const mono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
   display: "swap",
 });
 
@@ -98,7 +88,7 @@ export default function RootLayout({
       lang="en"
       // Next 16 removed the implicit smooth scroll; this opts back in.
       data-scroll-behavior="smooth"
-      className={`${display.variable} ${serif.variable} ${mono.variable} scroll-smooth`}
+      className={`${display.variable} ${serif.variable} scroll-smooth`}
       // The theme script sets data-theme before React hydrates.
       suppressHydrationWarning
     >
